@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sami Entrance Prep</title>
+    <style>
+        :root { --primary: #2563eb; --dark: #0f172a; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; }
+        header { background: var(--dark); color: white; padding: 20px; text-align: center; border-bottom: 5px solid var(--primary); }
+        .container { max-width: 480px; margin: auto; padding: 15px; }
+        .card { background: white; padding: 18px; border-radius: 12px; margin-bottom: 12px; cursor: pointer; border: 1px solid #e2e8f0; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+        .card:hover { border-color: var(--primary); background: #eff6ff; }
+        .quiz-box { display: none; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .option { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 10px; background: white; text-align: left; cursor: pointer; }
+        .correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SAMI ENTRANCE PREP</h1>
+    <p>Practice 50 Master Questions</p>
+</header>
+
+<div class="container">
+    <div id="subject-menu">
+        <h3 style="text-align: center;">Choose Your Subject</h3>
+        <div class="card" onclick="startApp('math')">Mathematics 📘</div>
+        <div class="card" onclick="startApp('phys')">Physics 🚀</div>
+        <div class="card" onclick="startApp('chem')">Chemistry 🧪</div>
+        <div class="card" onclick="startApp('bio')">Biology 🌿</div>
+        <div class="card" onclick="startApp('eng')">English ✍️</div>
+    </div>
+
+    <div id="quiz-section" class="quiz-box">
+        <div style="display:flex; justify-content:space-between; color:var(--primary); font-weight:bold; margin-bottom:15px;">
+            <span id="sub-label"></span>
+            <span id="progress-label"></span>
+        </div>
+        <p id="q-text" style="font-size:18px; font-weight:bold;"></p>
+        <div id="option-list"></div>
+    </div>
+
+    <div id="result-page" class="quiz-box" style="text-align:center;">
+        <h2>Finished!</h2>
+        <h1 id="score-display" style="font-size:48px; color:var(--primary);"></h1>
+        <button class="card" style="width:100%; justify-content:center; background:var(--primary); color:white;" onclick="location.reload()">Try Again</button>
+    </div>
+</div>
+
+<script>
+    const allQuestions = {
+        math: { "12": [{ q: "Derivative of x²?", a: "2x", opt: ["x", "2x", "x²", "2"] }, { q: "sqrt(144)?", a: "12", opt: ["10", "12", "14", "16"] }, { q: "log10(100)?", a: "2", opt: ["1", "2", "3", "10"] }, { q: "Slope of y=3x+1?", a: "3", opt: ["1", "3", "-3", "0"] }, { q: "2x=10, x=?", a: "5", opt: ["2", "5", "10", "20"] }, { q: "Sin(90)?", a: "1", opt: ["0", "1", "0.5", "-1"] }, { q: "Prime number?", a: "13", opt: ["9", "13", "15", "21"] }, { q: "Sum of triangle angles?", a: "180", opt: ["90", "180", "270", "360"] }, { q: "5 factorial?", a: "120", opt: ["60", "100", "120", "24"] }, { q: "10-2*3?", a: "4", opt: ["24", "4", "8", "6"] }] },
+        phys: { "12": [{ q: "Unit of Force?", a: "Newton", opt: ["Joule", "Newton", "Watt", "Volt"] }, { q: "F=ma is Newton's ___ Law?", a: "2nd", opt: ["1st", "2nd", "3rd", "4th"] }, { q: "Speed of light (c)?", a: "3x10^8", opt: ["3x10^6", "3x10^8", "3x10^10", "1000"] }, { q: "Unit of Resistance?", a: "Ohm", opt: ["Volt", "Ohm", "Farad", "Amp"] }, { q: "Energy of motion?", a: "Kinetic", opt: ["Potential", "Kinetic", "Thermal", "Light"] }, { q: "Gravity (g)?", a: "9.8", opt: ["9.8", "10.5", "8.9", "1.6"] }, { q: "Measure Current?", a: "Ammeter", opt: ["Voltmeter", "Ammeter", "Ohmmeter", "None"] }, { q: "Longest wavelength?", a: "Red", opt: ["Blue", "Red", "Green", "Violet"] }, { q: "Sound travels fastest in?", a: "Solids", opt: ["Air", "Water", "Solids", "Vacuum"] }, { q: "Unit of Power?", a: "Watt", opt: ["Joule", "Watt", "Volt", "Amp"] }] },
+        chem: { "12": [{ q: "pH of Water?", a: "7", opt: ["1", "7", "14", "5"] }, { q: "Symbol of Gold?", a: "Au", opt: ["Ag", "Au", "Fe", "Cu"] }, { q: "Gas for burning?", a: "Oxygen", opt: ["Nitrogen", "Oxygen", "CO2", "H2"] }, { q: "Salt formula?", a: "NaCl", opt: ["HCl", "NaCl", "NaOH", "H2O"] }, { q: "Carbon Atomic Number?", a: "6", opt: ["5", "6", "12", "14"] }, { q: "Negative particle?", a: "Electron", opt: ["Proton", "Neutron", "Electron", "Atom"] }, { q: "Methane formula?", a: "CH4", opt: ["CH4", "C2H6", "CO2", "O2"] }, { q: "Acid pH?", a: "<7", opt: [">7", "7", "<7", "14"] }, { q: "Symbol of Iron?", a: "Fe", opt: ["Ir", "Fe", "In", "I"] }, { q: "Valency of Oxygen?", a: "2", opt: ["1", "2", "3", "4"] }] },
+        bio: { "12": [{ q: "Powerhouse of cell?", a: "Mitochondria", opt: ["Nucleus", "Mitochondria", "Ribosome", "Wall"] }, { q: "Control center of cell?", a: "Nucleus", opt: ["Nucleus", "Wall", "Cytoplasm", "Vacuole"] }, { q: "Unit of life?", a: "Cell", opt: ["Tissue", "Cell", "Organ", "Atom"] }, { q: "Universal Donor?", a: "O", opt: ["A", "B", "AB", "O"] }, { q: "Sunlight Vitamin?", a: "D", opt: ["A", "B", "C", "D"] }, { q: "Heart chambers?", a: "4", opt: ["2", "3", "4", "1"] }, { q: "Photosynthesis organelle?", a: "Chloroplast", opt: ["Mitochondria", "Chloroplast", "Nucleus", "None"] }, { q: "Largest organ?", a: "Skin", opt: ["Liver", "Skin", "Heart", "Brain"] }, { q: "RNA sugar?", a: "Ribose", opt: ["Ribose", "Deoxyribose", "Glucose", "Sucrose"] }, { q: "Father of Genetics?", a: "Mendel", opt: ["Darwin", "Mendel", "Hooke", "Pasteur"] }] },
+        eng: { "12": [{ q: "Opposite of Happy?", a: "Sad", opt: ["Sad", "Glad", "Joy", "Rich"] }, { q: "Past of Eat?", a: "Ate", opt: ["Eat", "Eaten", "Ate", "Eating"] }, { q: "She ___ to school.", a: "goes", opt: ["go", "goes", "going", "gone"] }, { q: "Correct spelling?", a: "Believe", opt: ["Beleive", "Believe", "Belive", "Bellieve"] }, { q: "I have ___ apple.", a: "an", opt: ["a", "an", "the", "no"] }, { q: "Identify Noun:", a: "Book", opt: ["Run", "Quickly", "Book", "Red"] }, { q: "Opposite of Win?", a: "Lose", opt: ["Victory", "Lose", "Gain", "Beat"] }, { q: "He is ___ doctor.", a: "a", opt: ["a", "an", "the", "no"] }, { q: "Past of Go?", a: "Went", opt: ["Go", "Gone", "Went", "Goded"] }, { q: "Identify Verb:", a: "Swim", opt: ["Swim", "Water", "Fish", "Pool"] }] }
+    };
+
+    let curSub = "", idx = 0, score = 0;
+    function startApp(s) {
+        curSub = s;
+        document.getElementById("subject-menu").classList.add("hidden");
+        document.getElementById("quiz-section").style.display = "block";
+        loadQ();
+    }
+    function loadQ() {
+        const qData = allQuestions[curSub]["12"][idx];
+        document.getElementById("sub-label").innerText = curSub.toUpperCase();
+        document.getElementById("progress-label").innerText = (idx + 1) + "/10";
+        document.getElementById("q-text").innerText = qData.q;
+        const list = document.getElementById("option-list");
+        list.innerHTML = "";
+        qData.opt.forEach(o => {
+            const btn = document.createElement("button");
+            btn.className = "option";
+            btn.innerText = o;
+            btn.onclick = () => {
+                const btns = document.querySelectorAll(".option");
+                btns.forEach(b => b.disabled = true);
+                if(o === qData.a) { score++; btn.classList.add("correct"); }
+                else { btn.classList.add("wrong"); btns.forEach(b => { if(b.innerText === qData.a) b.classList.add("correct"); }); }
+                setTimeout(() => { idx++; if(idx < 10) loadQ(); else showResult(); }, 1000);
+            };
+            list.appendChild(btn);
+        });
+    }
+    function showResult() {
+        document.getElementById("quiz-section").style.display = "none";
+        document.getElementById("result-page").style.display = "block";
+        document.getElementById("score-display").innerText = score + " / 10";
+    }
+</script>
+</body>
+          </html>
